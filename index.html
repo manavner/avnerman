@@ -603,6 +603,24 @@
     }
     .dev-mode-badge.visible { display: block; }
 
+    .membership-admin-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      margin: 0 6px 8px;
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      color: var(--accent);
+      font: 700 0.92rem system-ui, sans-serif;
+      text-decoration: none;
+    }
+    .membership-admin-link:hover,
+    .membership-admin-link:focus-visible {
+      background: rgba(255, 140, 0, 0.12);
+      text-decoration: underline;
+    }
+
     /* DEV MODE BUTTON in footer */
     .dev-mode-btn {
       background: none;
@@ -983,6 +1001,7 @@
     font-size: 0.85rem;
     font-family: 'Rajdhani', sans-serif;
   ">
+    <a class="membership-admin-link" href="https://wisdom.manavner.com/admin/subscriptions.html" dir="rtl">ניהול מינויים</a>
     <button class="dev-mode-btn" id="devModeFooterBtn" onclick="toggleDevMode()">DEV MODE</button>
     <span style="margin: 0 12px;">·</span>
     <span>© 2025 Avner Man</span>
