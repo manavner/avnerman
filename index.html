@@ -786,7 +786,7 @@
     <h2 class="section-title" data-i18n="proj_title">My Projects</h2>
     <div class="divider"></div>
     <p class="section-sub" data-i18n="proj_sub">Click any project to open it</p>
-    <div class="projects-grid">
+    <div class="projects-grid" id="projectsGrid">
       <a class="project-card" data-secret-id="chordsheet" href="https://chords.manavner.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
         <span class="project-icon" aria-hidden="true">🎸</span>
         <div class="project-name" data-i18n="proj_chords_name">ChordSheet</div>
@@ -1360,7 +1360,43 @@
       }
     }
 
+    // ---- USAGE-BASED ORDER ----
+    // Counts how often each project card is opened on this device and shows the
+    // most-used first. Kept in localStorage, so each device has its own order.
+    // Cards with equal counts keep their order from the HTML.
+    const USAGE_KEY = 'avner_app_usage';
+    let appUsage = JSON.parse(localStorage.getItem(USAGE_KEY) || '{}');
+
+    function sortProjectsByUsage() {
+      const grid = document.getElementById('projectsGrid');
+      if (!grid) return;
+      const cards = Array.from(grid.querySelectorAll(':scope > .project-card[data-secret-id]'));
+      cards.forEach((card, i) => { if (!card.dataset.htmlOrder) card.dataset.htmlOrder = i; });
+      cards.sort((a, b) =>
+        (appUsage[b.dataset.secretId] || 0) - (appUsage[a.dataset.secretId] || 0) ||
+        a.dataset.htmlOrder - b.dataset.htmlOrder);
+      cards.forEach(card => grid.appendChild(card));
+    }
+
+    function recordAppOpen(e) {
+      if (e.type === 'auxclick' && e.button !== 1) return; // middle-click only
+      const card = e.target.closest('.project-card[data-secret-id]');
+      if (!card) return;
+      const id = card.dataset.secretId;
+      appUsage[id] = (appUsage[id] || 0) + 1;
+      localStorage.setItem(USAGE_KEY, JSON.stringify(appUsage));
+      // Re-sorting happens on the next visit, so cards don't jump under your finger.
+    }
+
+    const projectsGrid = document.getElementById('projectsGrid');
+    if (projectsGrid) {
+      // Bubbling listeners: the DEV MODE visibility dot stops propagation, so it isn't counted.
+      projectsGrid.addEventListener('click', recordAppOpen);
+      projectsGrid.addEventListener('auxclick', recordAppOpen);
+    }
+
     // Init
+    sortProjectsByUsage();
     renderAllCards();
   </script>
 </body>
